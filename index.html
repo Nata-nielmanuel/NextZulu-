@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-ao">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NextZulu | Hub Financeiro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #1a1f2c; color: #e5e7eb; margin-bottom: 100px; overflow-x: hidden; }
+        .glass { background: rgba(10, 10, 11, 0.4); backdrop-filter: blur(20px); border: 1px solid rgba(212, 175, 55, 0.15); }
+        .nav-btn.active { color: #d4af37; border-bottom: 2px solid #d4af37; border-radius: 0; }
+        .section { display: none; animation: slideUp 0.3s ease-out; }
+        .section.active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        input, textarea, select { background: rgba(0, 0, 0, 0.2) !important; border: 1px solid rgba(212, 175, 55, 0.1) !important; color: white !important; width: 100%; border-radius: 1rem; padding: 1rem; outline: none; }
+        
+        /* Estilo do Chatbot */
+        #chatContainer { display: none; position: fixed; bottom: 100px; right: 20px; width: 300px; max-height: 400px; z-index: 1000; flex-direction: column; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .chat-msg { margin-bottom: 10px; padding: 10px; border-radius: 12px; font-size: 11px; max-width: 85%; }
+        .bot-msg { background: rgba(212, 175, 55, 0.2); color: white; border-bottom-left-radius: 2px; align-self: flex-start; }
+        .user-msg { background: #d4af37; color: black; border-bottom-right-radius: 2px; align-self: flex-end; }
+    </style>
+</head>
+<body class="p-4 md:p-8" onload="initApp()">
+
+    <header class="flex justify-between items-center mb-8 glass p-6 rounded-[2rem] shadow-xl">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tighter uppercase italic text-[#d4af37]">NextZulu</h1>
+            <p class="text-[9px] text-gray-300 tracking-[3px] uppercase">Ads Subscription</p>
+        </div>
+        <div class="text-right">
+            <span class="text-[10px] text-gray-400 uppercase tracking-widest">Estado da Conta</span>
+            <p id="subStatus" class="text-xs font-bold text-rose-400">Sem Plano Ativo</p>
+        </div>
+    </header>
+
+    <main id="feedSection" class="section active">
+        <h2 class="text-lg font-bold mb-6 italic border-l-4 border-[#d4af37] pl-3">Mercado de Elite</h2>
+        <div id="publicFeed" class="grid gap-4"></div>
+    </main>
+
+    <section id="subSection" class="section">
+        <h2 class="text-lg font-bold mb-2 italic text-center">Planos de Assinatura</h2>
+        <div class="glass p-5 rounded-[1.5rem] mb-6 border-[#d4af37]/30 text-center text-[11px]">
+            <p class="text-white font-mono select-all">IBAN: AO06042000000000071491471</p>
+            <p class="text-white">EntityID: 10116 | Ref: 957236743 | PayPay: 957236743</p>
+        </div>
+        <div class="space-y-3">
+            <div onclick="buyPlan('7 Dias', 7500)" class="glass p-4 rounded-2xl flex justify-between items-center cursor-pointer border-[#d4af37]/20">
+                <span class="font-bold">7 Dias (Semanal)</span><span class="text-[#d4af37]">Kz 7.500</span>
+            </div>
+            <div onclick="buyPlan('6 Meses', 30000)" class="glass p-4 rounded-2xl flex justify-between items-center cursor-pointer border-[#d4af37]/20">
+                <span class="font-bold">6 Meses (Semestral)</span><span class="text-[#d4af37]">Kz 30.000</span>
+            </div>
+            <div onclick="buyPlan('12 Meses', 60000)" class="glass p-4 rounded-2xl flex justify-between items-center cursor-pointer border-[#d4af37]/20">
+                <span class="font-bold">12 Meses (Anual)</span><span class="text-[#d4af37]">Kz 60.000</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="advertiseSection" class="section">
+        <h2 class="text-lg font-bold mb-6 italic border-l-4 border-[#d4af37] pl-3">Novo Anúncio</h2>
+        <div id="adForm" class="glass p-6 rounded-[2rem] space-y-4">
+            <input id="advName" type="text" placeholder="Produto">
+            <div class="grid grid-cols-2 gap-2">
+                <input id="advPrice" type="number" placeholder="Preço (Kz)">
+                <input id="advWhatsapp" type="number" placeholder="WhatsApp">
+            </div>
+            <textarea id="advDesc" placeholder="Descrição..." class="h-32"></textarea>
+            <button onclick="postToFeed()" class="w-full bg-[#d4af37] text-black py-4 rounded-2xl font-bold uppercase text-xs">Publicar Agora</button>
+        </div>
+    </section>
+
+    <section id="walletSection" class="section">
+        <h2 class="text-lg font-bold mb-6 italic border-l-4 border-[#d4af37] pl-3 text-center">Gerenciar Perfil</h2>
+        <div class="glass p-8 rounded-[2.5rem] text-center">
+            <p class="text-sm mb-6 text-gray-300">Login social para gerenciar sua conta:</p>
+            <button class="w-full bg-white text-black py-3 rounded-xl font-bold text-xs mb-3 flex items-center justify-center gap-2"><img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg" class="w-4 h-4"> Google</button>
+            <button class="w-full bg-black text-white py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 border border-white/10"><i class="fab fa-apple"></i> Apple</button>
+        </div>
+    </section>
+
+    <div id="chatContainer" class="glass rounded-3xl overflow-hidden flex-col">
+        <div class="bg-[#d4af37] p-3 flex justify-between items-center">
+            <span class="text-black font-bold text-xs uppercase tracking-widest"><i class="fas fa-robot mr-2"></i>NextZulu Bot</span>
+            <button onclick="toggleChat()" class="text-black"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="chatMessages" class="p-4 overflow-y-auto flex flex-col h-64">
+            <div class="chat-msg bot-msg">Olá! Como posso ajudar hoje? Escolha uma opção ou digite abaixo.</div>
+        </div>
+        <div class="p-3 border-t border-white/5 flex gap-2">
+            <input id="chatInput" type="text" placeholder="Escreva aqui..." class="!p-2 !text-xs">
+            <button onclick="handleChat()" class="bg-[#d4af37] text-black p-2 rounded-xl px-4"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <button onclick="toggleChat()" class="fixed bottom-24 right-6 w-14 h-14 bg-[#d4af37] text-black rounded-full shadow-2xl flex items-center justify-center text-2xl z-50 animate-bounce">
+        <i class="fas fa-comment-dots"></i>
+    </button>
+
+    <nav class="fixed bottom-0 left-0 w-full glass bg-[#0a0a0b]/80 border-t border-[#d4af37]/20 p-4 flex justify-around items-center z-50">
+        <button onclick="navigate('feedSection')" class="nav-btn p-2 active text-gray-400"><i class="fas fa-compass text-xl"></i></button>
+        <button onclick="checkSubscriptionAndNavigate('advertiseSection')" class="nav-btn p-2 text-gray-400"><i class="fas fa-plus-circle text-xl"></i></button>
+        <button onclick="navigate('subSection')" class="nav-btn p-2 text-gray-400"><i class="fas fa-crown text-xl"></i></button>
+        <button onclick="navigate('walletSection')" class="nav-btn p-2 text-gray-400"><i class="fas fa-user-circle text-xl"></i></button>
+    </nav>
+
+    <script>
+        let appData = { hasSubscription: false, planName: 'Nenhum', ads: [] };
+
+        function initApp() {
+            const saved = localStorage.getItem('nextzulu_pro');
+            if(saved) { appData = JSON.parse(saved); renderAds(); updateSubUI(); }
+        }
+
+        function saveState() { localStorage.setItem('nextzulu_pro', JSON.stringify(appData)); }
+
+        function updateSubUI() {
+            const status = document.getElementById('subStatus');
+            status.innerText = appData.hasSubscription ? `Plano ${appData.planName} Ativo` : "Sem Plano Ativo";
+            status.className = appData.hasSubscription ? "text-xs font-bold text-emerald-400" : "text-xs font-bold text-rose-400";
+        }
+
+        function navigate(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            if(event && event.currentTarget.classList) event.currentTarget.classList.add('active');
+        }
+
+        function buyPlan(name, price) {
+            if(confirm(`Efetue o pagamento de Kz ${price.toLocaleString()} para ativar o plano de ${name}.`)) {
+                appData.hasSubscription = true; appData.planName = name;
+                saveState(); updateSubUI(); alert("Subscrição Ativada!"); navigate('feedSection');
+            }
+        }
+
+        function checkSubscriptionAndNavigate(id) {
+            if(!appData.hasSubscription) { alert("Assine um plano para publicar."); navigate('subSection'); }
+            else { navigate(id); }
+        }
+
+        /* LÓGICA DO CHATBOT */
+        function toggleChat() {
+            const chat = document.getElementById('chatContainer');
+            chat.style.display = (chat.style.display === 'flex') ? 'none' : 'flex';
+        }
+
+        function handleChat() {
+            const input = document.getElementById('chatInput');
+            const msg = input.value.toLowerCase();
+            if(!msg) return;
+
+            addMessage(input.value, 'user-msg');
+            input.value = '';
+
+            setTimeout(() => {
+                let response = "Desculpe, não entendi. Pode perguntar sobre 'planos', 'pagamento', 'anunciar' ou nosso 'email'.";
+                
+                if(msg.includes('plano')) response = "Temos 3 planos: Semanal (7.500 Kz), Semestral (30.000 Kz) e Anual (60.000 Kz). Basta escolher na aba da Coroa!";
+                else if(msg.includes('pagamento')) response = "Aceitamos transferência via IBAN (AO06...), Referência Multicaixa e PayPay (957236743).";
+                else if(msg.includes('anunciar')) response = "Para anunciar, você deve ter um plano ativo. Depois, vá ao botão (+) no centro e preencha os dados do produto.";
+                else if(msg.includes('email') || msg.includes('contato')) response = "Pode contactar-nos oficialmente pelo e-mail: tvmanuel531@gmail.com";
+                else if(msg.includes('ola') || msg.includes('oi')) response = "Olá! Sou o assistente NextZulu. Como posso ajudar com a sua subscrição hoje?";
+
+                addMessage(response, 'bot-msg');
+            }, 500);
+        }
+
+        function addMessage(text, type) {
+            const chat = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = `chat-msg ${type}`;
+            div.innerText = text;
+            chat.appendChild(div);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function postToFeed() {
+            const name = document.getElementById('advName').value, price = document.getElementById('advPrice').value,
+                  wa = document.getElementById('advWhatsapp').value, desc = document.getElementById('advDesc').value;
+            if(!name || !price || !wa || !desc) return alert("Preencha os campos!");
+            appData.ads.unshift({ id: Date.now(), name, price, wa, desc });
+            saveState(); renderAds(); navigate('feedSection');
+        }
+
+        function renderAds() {
+            const feed = document.getElementById('publicFeed');
+            feed.innerHTML = '';
+            appData.ads.forEach(ad => {
+                const card = document.createElement('div');
+                card.className = "glass p-5 rounded-[2rem] border border-white/10 shadow-xl";
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="text-[8px] bg-[#d4af37]/10 px-3 py-1 rounded-full text-[#d4af37] font-bold uppercase">Verificado</span>
+                        <span class="font-bold text-white text-sm">Kz ${parseFloat(ad.price).toLocaleString()}</span>
+                    </div>
+                    <h3 class="font-bold text-md text-[#d4af37]">${ad.name}</h3>
+                    <p class="text-[11px] text-gray-300 mt-1 mb-4 line-clamp-2">${ad.desc}</p>
+                    <a href="https://wa.me/244${ad.wa}" target="_blank" class="block w-full bg-emerald-600 text-white py-3 rounded-xl font-bold text-[10px] uppercase text-center shadow-md">
+                        <i class="fab fa-whatsapp mr-2"></i>Contactar
+                    </a>`;
+                feed.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
